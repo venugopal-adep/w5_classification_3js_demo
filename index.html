@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Classification Demos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-size: 2em;
+            margin-bottom: 25px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .section-title .icon {
+            font-size: 1.2em;
+        }
+
+        .demos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .demo-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .demo-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .demo-icon {
+            font-size: 2em;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .demo-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .demo-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .demo-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+
+        .demo-badge.advanced {
+            background: #f59f00;
+        }
+
+        .demo-badge.basic {
+            background: #51cf66;
+        }
+
+        .demo-badge.interactive {
+            background: #ff6b6b;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding: 20px;
+            font-size: 1.1em;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            border-bottom: 2px solid white;
+            transition: opacity 0.3s;
+        }
+
+        footer a:hover {
+            opacity: 0.8;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 20px 35px;
+            border-radius: 15px;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+
+            .demos-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Machine Learning Classification</h1>
+            <p class="subtitle">Interactive Demonstrations & Visualizations</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-number">13</span>
+                <span class="stat-label">Interactive Demos</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">5</span>
+                <span class="stat-label">Algorithm Types</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">100%</span>
+                <span class="stat-label">Interactive</span>
+            </div>
+        </div>
+
+        <!-- Logistic Regression Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📈</span>
+                Logistic Regression
+            </h2>
+            <div class="demos-grid">
+                <a href="logistic_regression_simple.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">📊</div>
+                        <div class="demo-title">Simple Logistic Regression</div>
+                    </div>
+                    <p class="demo-description">
+                        Introduction to logistic regression with 2D visualization. Understand the sigmoid function and decision boundaries.
+                    </p>
+                    <span class="demo-badge basic">Basic</span>
+                    <span class="demo-badge">2D</span>
+                </a>
+
+                <a href="logistic_regression_3d_demo.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">🎯</div>
+                        <div class="demo-title">3D Logistic Regression</div>
+                    </div>
+                    <p class="demo-description">
+                        Explore logistic regression in 3D space. Visualize decision planes and probability surfaces.
+                    </p>
+                    <span class="demo-badge advanced">Advanced</span>
+                    <span class="demo-badge">3D</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Support Vector Machines Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🎯</span>
+                Support Vector Machines
+            </h2>
+            <div class="demos-grid">
+                <a href="svm_demo.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">⚡</div>
+                        <div class="demo-title">SVM Demo</div>
+                    </div>
+                    <p class="demo-description">
+                        Learn about Support Vector Machines, margin maximization, and support vectors. Interactive hyperplane visualization.
+                    </p>
+                    <span class="demo-badge">Interactive</span>
+                    <span class="demo-badge">2D</span>
+                </a>
+
+                <a href="kernel_trick_3d_demo_fixed.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">🌀</div>
+                        <div class="demo-title">Kernel Trick 3D</div>
+                    </div>
+                    <p class="demo-description">
+                        Discover the power of kernel methods. Transform non-linearly separable data into higher dimensions.
+                    </p>
+                    <span class="demo-badge advanced">Advanced</span>
+                    <span class="demo-badge">3D</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Perceptron Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🧠</span>
+                Perceptron
+            </h2>
+            <div class="demos-grid">
+                <a href="perceptron_simple.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">💡</div>
+                        <div class="demo-title">Simple Perceptron</div>
+                    </div>
+                    <p class="demo-description">
+                        Understand the building block of neural networks. Watch the perceptron learn to classify data points.
+                    </p>
+                    <span class="demo-badge basic">Basic</span>
+                    <span class="demo-badge interactive">Live Training</span>
+                </a>
+
+                <a href="perceptron_3d_demo.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">🔮</div>
+                        <div class="demo-title">3D Perceptron</div>
+                    </div>
+                    <p class="demo-description">
+                        Explore perceptron learning in 3D space. Visualize decision planes and weight updates in real-time.
+                    </p>
+                    <span class="demo-badge advanced">Advanced</span>
+                    <span class="demo-badge">3D</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Decision Trees Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🌳</span>
+                Decision Trees
+            </h2>
+            <div class="demos-grid">
+                <a href="decision_tree_simple.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">🌱</div>
+                        <div class="demo-title">Simple Decision Tree</div>
+                    </div>
+                    <p class="demo-description">
+                        Introduction to decision trees. See how data is split recursively to make predictions.
+                    </p>
+                    <span class="demo-badge basic">Basic</span>
+                    <span class="demo-badge">Visual</span>
+                </a>
+
+                <a href="decision_tree_interactive.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">🎮</div>
+                        <div class="demo-title">Interactive Decision Tree</div>
+                    </div>
+                    <p class="demo-description">
+                        Build your own decision tree! Adjust parameters and see the tree structure change dynamically.
+                    </p>
+                    <span class="demo-badge interactive">Interactive</span>
+                    <span class="demo-badge">Hands-on</span>
+                </a>
+
+                <a href="impurity_simple.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">📊</div>
+                        <div class="demo-title">Impurity Measures</div>
+                    </div>
+                    <p class="demo-description">
+                        Understand Gini impurity and entropy. Learn how trees decide where to split the data.
+                    </p>
+                    <span class="demo-badge">Theory</span>
+                    <span class="demo-badge basic">Basic</span>
+                </a>
+
+                <a href="decision_tree_pruning.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">✂️</div>
+                        <div class="demo-title">Tree Pruning</div>
+                    </div>
+                    <p class="demo-description">
+                        Learn about pruning techniques. Control complexity, max depth, and min samples to prevent overfitting.
+                    </p>
+                    <span class="demo-badge advanced">Advanced</span>
+                    <span class="demo-badge interactive">Multi-Parameter</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Ensemble Methods Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🌲</span>
+                Ensemble Methods
+            </h2>
+            <div class="demos-grid">
+                <a href="real_tree_vs_forest.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">🌲</div>
+                        <div class="demo-title">Tree vs Random Forest</div>
+                    </div>
+                    <p class="demo-description">
+                        Compare single decision trees with random forests. See the power of ensemble learning.
+                    </p>
+                    <span class="demo-badge">Comparison</span>
+                    <span class="demo-badge interactive">Interactive</span>
+                </a>
+
+                <a href="bootstrap_aggregation_3d.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">📦</div>
+                        <div class="demo-title">Bootstrap Aggregation 3D</div>
+                    </div>
+                    <p class="demo-description">
+                        Understand bagging in 3D. Visualize how multiple models combine to improve predictions.
+                    </p>
+                    <span class="demo-badge advanced">Advanced</span>
+                    <span class="demo-badge">3D</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Evaluation Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📊</span>
+                Model Evaluation
+            </h2>
+            <div class="demos-grid">
+                <a href="confusion_matrix_demo.html" class="demo-card">
+                    <div class="demo-card-header">
+                        <div class="demo-icon">🎯</div>
+                        <div class="demo-title">Confusion Matrix</div>
+                    </div>
+                    <p class="demo-description">
+                        Master confusion matrices. Understand precision, recall, F1-score, and other evaluation metrics.
+                    </p>
+                    <span class="demo-badge">Evaluation</span>
+                    <span class="demo-badge interactive">Interactive</span>
+                </a>
+            </div>
+        </div>
+
+        <footer>
+            <p>🎓 Data Science & Machine Learning Interactive Demos</p>
+            <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.9;">
+                Built with ❤️ for learning | Week 5 - Classification
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Add smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '0';
+                    entry.target.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        entry.target.style.transition = 'all 0.6s ease';
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>

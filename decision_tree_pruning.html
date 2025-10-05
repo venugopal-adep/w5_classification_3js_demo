@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Tree Pruning - Interactive Demo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 98%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .demo-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .tree-container {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            min-height: 650px;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .tree-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .tree-title {
+            text-align: center;
+            font-size: 1.6em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .unpruned-title {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+        }
+
+        .pruned-title {
+            background: linear-gradient(135deg, #51cf66, #37b24d);
+            color: white;
+        }
+
+        .controls {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .sliders-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .control-value {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .metric-label {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .metric-comparison {
+            font-size: 0.8em;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .info-box {
+            background: #e7f5ff;
+            border-left: 4px solid #339af0;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            color: #1971c2;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .info-box p {
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .node {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .node circle {
+            stroke-width: 2;
+        }
+
+        .node:hover circle {
+            stroke-width: 4;
+            filter: brightness(1.1);
+        }
+
+        .node text {
+            font-size: 13px;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .link {
+            fill: none;
+            stroke: #999;
+            stroke-width: 3;
+            transition: all 0.3s;
+        }
+
+        .pruned-node {
+            opacity: 0.4;
+        }
+
+        .pruned-link {
+            stroke-dasharray: 5,5;
+            opacity: 0.3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .highlighted {
+            animation: pulse 1s infinite;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌳 Decision Tree Pruning</h1>
+        <p class="subtitle">Watch how pruning simplifies trees and prevents overfitting</p>
+
+        <div class="info-box">
+            <h3>💡 What is Pruning?</h3>
+            <p>Pruning removes branches that don't improve accuracy. It simplifies the tree and helps it work better on new data!</p>
+        </div>
+
+        <div class="controls">
+            <div class="sliders-grid">
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>🎯 Cost Complexity (α)</span>
+                        <span class="control-value" id="alphaValue">5</span>
+                    </div>
+                    <input type="range" id="alphaSlider" min="0" max="10" value="5" step="1">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85em; color: #666; margin-top: 5px;">
+                        <span>No Pruning</span>
+                        <span>Aggressive</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>📏 Max Depth</span>
+                        <span class="control-value" id="maxDepthValue">6</span>
+                    </div>
+                    <input type="range" id="maxDepthSlider" min="2" max="8" value="6" step="1">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85em; color: #666; margin-top: 5px;">
+                        <span>Shallow</span>
+                        <span>Deep</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>🌿 Min Samples (Leaf)</span>
+                        <span class="control-value" id="minSamplesValue">3</span>
+                    </div>
+                    <input type="range" id="minSamplesSlider" min="1" max="20" value="3" step="1">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85em; color: #666; margin-top: 5px;">
+                        <span>1</span>
+                        <span>20</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>📊 Min Impurity</span>
+                        <span class="control-value" id="minImpurityValue">0.00</span>
+                    </div>
+                    <input type="range" id="minImpuritySlider" min="0" max="50" value="0" step="5">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85em; color: #666; margin-top: 5px;">
+                        <span>0</span>
+                        <span>0.05</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button onclick="generateNewTree()">🎲 Generate New Tree</button>
+            </div>
+        </div>
+
+        <div class="metrics" id="metrics">
+            <div class="metric-card">
+                <div class="metric-label">Tree Depth</div>
+                <div class="metric-value" id="depthValue">-</div>
+                <div class="metric-comparison" id="depthComp"></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Total Nodes</div>
+                <div class="metric-value" id="nodesValue">-</div>
+                <div class="metric-comparison" id="nodesComp"></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Train Accuracy</div>
+                <div class="metric-value" id="trainAccValue">-</div>
+                <div class="metric-comparison" id="trainComp"></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Test Accuracy</div>
+                <div class="metric-value" id="testAccValue">-</div>
+                <div class="metric-comparison" id="testComp"></div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <div class="tree-container">
+                <div class="tree-title unpruned-title">🌲 Unpruned Tree (Overfitting)</div>
+                <svg id="unprunedTree" class="tree-svg"></svg>
+            </div>
+            <div class="tree-container">
+                <div class="tree-title pruned-title">✂️ Pruned Tree (Better Generalization)</div>
+                <svg id="prunedTree" class="tree-svg"></svg>
+            </div>
+        </div>
+
+        <div class="info-box" style="background: #fff3bf; border-left-color: #ffd43b;">
+            <h3>📊 Why Prune?</h3>
+            <p><strong>Unpruned:</strong> High training accuracy but lower test accuracy (overfitting) | 
+               <strong>Pruned:</strong> Slightly lower training accuracy but better test accuracy (generalization)</p>
+        </div>
+    </div>
+
+    <script src="decision_tree_pruning.js"></script>
+</body>
+</html>

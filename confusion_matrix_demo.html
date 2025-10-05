@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding Confusion Matrix - Interactive Demo</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 50%, #cbd5e1 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #f59e0b, #f97316, #ea580c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .tagline {
+            font-size: 1.3em;
+            margin-top: 10px;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        /* Story Section */
+        .story-panel {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            margin-bottom: 10px;
+        }
+
+        .story-panel h2 {
+            color: #f59e0b;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .story-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #334155;
+        }
+
+        .story-example {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .story-example strong {
+            color: #f59e0b;
+            font-size: 1.1em;
+        }
+
+        /* Visual Guide */
+        .visual-guide {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            margin-bottom: 10px;
+        }
+
+        .visual-guide h2 {
+            color: #f59e0b;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .guide-box {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 3px solid;
+            transition: all 0.3s ease;
+        }
+
+        .guide-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .guide-box.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .guide-box.incorrect {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .guide-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .guide-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .guide-description {
+            font-size: 1em;
+            line-height: 1.6;
+            color: #64748b;
+        }
+
+        .guide-example {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e0f2fe;
+            border-radius: 8px;
+            font-style: italic;
+            color: #0c4a6e;
+        }
+
+        /* Interactive Matrix */
+        .controls-panel {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .scenario-selector {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .scenario-selector h3 {
+            color: #f59e0b;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .scenario-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .scenario-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            color: #1e293b;
+            border: 2px solid #cbd5e1;
+        }
+
+        .scenario-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            border-color: #f59e0b;
+        }
+
+        .scenario-btn.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            color: white;
+            border-color: #f59e0b;
+        }
+
+        /* Simplified Matrix */
+        .matrix-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .matrix-container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .matrix-title {
+            text-align: center;
+            color: #f59e0b;
+            font-size: 1.5em;
+            margin-bottom: 25px;
+        }
+
+        .simple-matrix {
+            display: grid;
+            grid-template-columns: 80px 1fr 1fr;
+            grid-template-rows: 80px 1fr 1fr;
+            gap: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .matrix-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .matrix-label.horizontal {
+            writing-mode: horizontal-tb;
+            transform: none;
+        }
+
+        .matrix-label.corner {
+            grid-column: 1;
+            grid-row: 1;
+            background: #f8fafc;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        .matrix-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            padding: 10px;
+        }
+
+        .matrix-cell {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            cursor: pointer;
+            min-height: 180px;
+        }
+
+        .matrix-cell:hover {
+            transform: scale(1.05);
+            border-color: #f59e0b;
+            background: #fef3c7;
+        }
+
+        .matrix-cell.tp {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .matrix-cell.tn {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+
+        .matrix-cell.fp {
+            background: #fed7aa;
+            border-color: #f97316;
+        }
+
+        .matrix-cell.fn {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .cell-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .cell-label {
+            font-size: 0.9em;
+            color: #64748b;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .cell-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: #f59e0b;
+            margin: 10px 0;
+        }
+
+        .cell-name {
+            font-size: 1em;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        /* Metrics with Visual Bars */
+        .metrics-visual {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .metric-item {
+            margin-bottom: 25px;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .metric-name {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #f59e0b;
+        }
+
+        .metric-bar {
+            height: 30px;
+            background: #f1f5f9;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .metric-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .metric-formula {
+            font-size: 0.85em;
+            color: #64748b;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Explanation Cards */
+        .explanation {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            grid-column: 1 / -1;
+        }
+
+        .explanation h3 {
+            color: #f59e0b;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-align: center;
+        }
+
+        .explanation-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            color: #1e293b;
+            border: 2px solid #cbd5e1;
+        }
+
+        .tab-btn:hover {
+            border-color: #f59e0b;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            color: white;
+            border-color: #f59e0b;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation-card {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid;
+        }
+
+        .explanation-card h4 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .explanation-card p {
+            line-height: 1.8;
+            color: #334155;
+            font-size: 1.05em;
+        }
+
+        .explanation-card ul {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        .explanation-card li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .matrix-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .guide-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .scenario-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: fixed;
+            background: #1e293b;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 0.95em;
+            max-width: 300px;
+            z-index: 10000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎯 Understanding Confusion Matrix</h1>
+            <p class="tagline">
+                Learn Classification Metrics Through Interactive Stories and Visual Examples
+            </p>
+        </div>
+
+        <!-- Story Introduction -->
+        <div class="story-panel">
+            <h2>🎬 Let's Start with a Simple Story</h2>
+            <div class="story-content">
+                <p>Imagine you're a doctor diagnosing patients for a disease. For each patient, you make a prediction:</p>
+                
+                <div class="story-example">
+                    <strong>🏥 Your Prediction:</strong> "I think this patient HAS the disease" or "I think this patient is HEALTHY"
+                </div>
+
+                <div class="story-example">
+                    <strong>🔬 Reality (After Lab Tests):</strong> The patient ACTUALLY has the disease or is ACTUALLY healthy
+                </div>
+
+                <p style="margin-top: 20px;">
+                    A <strong style="color: #FFD700;">Confusion Matrix</strong> is simply a table that compares 
+                    <strong>what you predicted</strong> vs. <strong>what was actually true</strong>. 
+                    It shows where you were RIGHT ✅ and where you were WRONG ❌.
+                </p>
+            </div>
+        </div>
+
+        <!-- Visual Guide -->
+        <div class="visual-guide">
+            <h2>🎨 The Four Possible Outcomes</h2>
+            <div class="guide-grid">
+                <div class="guide-box correct">
+                    <div class="guide-icon">✅</div>
+                    <div class="guide-title">True Positive (TP)</div>
+                    <div class="guide-description">
+                        You said "DISEASE" ➜ Patient ACTUALLY has disease
+                    </div>
+                    <div class="guide-example">
+                        You correctly caught a sick patient! 🎯
+                    </div>
+                </div>
+
+                <div class="guide-box incorrect">
+                    <div class="guide-icon">⚠️</div>
+                    <div class="guide-title">False Positive (FP)</div>
+                    <div class="guide-description">
+                        You said "DISEASE" ➜ Patient is ACTUALLY healthy
+                    </div>
+                    <div class="guide-example">
+                        False alarm! You worried a healthy person 😰
+                    </div>
+                </div>
+
+                <div class="guide-box incorrect">
+                    <div class="guide-icon">❌</div>
+                    <div class="guide-title">False Negative (FN)</div>
+                    <div class="guide-description">
+                        You said "HEALTHY" ➜ Patient ACTUALLY has disease
+                    </div>
+                    <div class="guide-example">
+                        Missed diagnosis! This is dangerous 🚨
+                    </div>
+                </div>
+
+                <div class="guide-box correct">
+                    <div class="guide-icon">✅</div>
+                    <div class="guide-title">True Negative (TN)</div>
+                    <div class="guide-description">
+                        You said "HEALTHY" ➜ Patient is ACTUALLY healthy
+                    </div>
+                    <div class="guide-example">
+                        Correctly identified a healthy person! 👍
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario Selector -->
+        <div class="controls-panel">
+            <div class="scenario-selector">
+                <h3>📚 Try Different Real-World Scenarios</h3>
+                <div class="scenario-buttons">
+                    <button class="scenario-btn active" data-scenario="0">
+                        🏥 Cancer Detection
+                    </button>
+                    <button class="scenario-btn" data-scenario="1">
+                        📧 Email Spam Filter
+                    </button>
+                    <button class="scenario-btn" data-scenario="2">
+                        🔐 Security System
+                    </button>
+                    <button class="scenario-btn" data-scenario="3">
+                        🎮 Fraud Detection
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matrix and Metrics Section -->
+        <div class="matrix-section">
+            <!-- Confusion Matrix -->
+            <div class="matrix-container">
+                <div class="matrix-title">🎯 Confusion Matrix</div>
+                <div class="simple-matrix">
+                    <!-- Corner -->
+                    <div class="matrix-label corner">
+                        <div style="text-align: center; line-height: 1.2;">
+                            Your<br>Prediction<br>vs<br>Reality
+                        </div>
+                    </div>
+
+                    <!-- Headers -->
+                    <div class="matrix-label horizontal" style="grid-column: 2;">Reality: Positive</div>
+                    <div class="matrix-label horizontal" style="grid-column: 3;">Reality: Negative</div>
+                    <div class="matrix-label" style="grid-row: 2;">Predicted: Positive</div>
+                    <div class="matrix-label" style="grid-row: 3;">Predicted: Negative</div>
+
+                    <!-- Cells -->
+                    <div class="matrix-cell tp" data-cell="tp" style="grid-column: 2; grid-row: 2;">
+                        <div class="cell-icon">✅</div>
+                        <div class="cell-label">Correct!<br>Caught the disease</div>
+                        <div class="cell-value" id="tpValue">95</div>
+                        <div class="cell-name">True Positive</div>
+                    </div>
+
+                    <div class="matrix-cell fp" data-cell="fp" style="grid-column: 3; grid-row: 2;">
+                        <div class="cell-icon">⚠️</div>
+                        <div class="cell-label">False Alarm!<br>Worried healthy person</div>
+                        <div class="cell-value" id="fpValue">20</div>
+                        <div class="cell-name">False Positive</div>
+                    </div>
+
+                    <div class="matrix-cell fn" data-cell="fn" style="grid-column: 2; grid-row: 3;">
+                        <div class="cell-icon">❌</div>
+                        <div class="cell-label">Missed!<br>Dangerous mistake</div>
+                        <div class="cell-value" id="fnValue">5</div>
+                        <div class="cell-name">False Negative</div>
+                    </div>
+
+                    <div class="matrix-cell tn" data-cell="tn" style="grid-column: 3; grid-row: 3;">
+                        <div class="cell-icon">✅</div>
+                        <div class="cell-label">Correct!<br>Healthy is healthy</div>
+                        <div class="cell-value" id="tnValue">80</div>
+                        <div class="cell-name">True Negative</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics Visualization -->
+            <div class="metrics-visual">
+                <div class="matrix-title">📊 Performance Metrics</div>
+                
+                <div class="metric-item">
+                    <div class="metric-header">
+                        <span class="metric-name">🎯 Accuracy</span>
+                        <span class="metric-value" id="accuracyValue">87.5%</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" id="accuracyBar" style="width: 87.5%; background: #4CAF50;"></div>
+                    </div>
+                    <div class="metric-formula">How many total predictions were correct?</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-header">
+                        <span class="metric-name">🔍 Precision</span>
+                        <span class="metric-value" id="precisionValue">82.6%</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" id="precisionBar" style="width: 82.6%; background: #FF9800;"></div>
+                    </div>
+                    <div class="metric-formula">When you say "disease", how often are you right?</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-header">
+                        <span class="metric-name">🎣 Recall</span>
+                        <span class="metric-value" id="recallValue">95.0%</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" id="recallBar" style="width: 95%; background: #F44336;"></div>
+                    </div>
+                    <div class="metric-formula">Of all sick patients, how many did you catch?</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-header">
+                        <span class="metric-name">⚖️ F1 Score</span>
+                        <span class="metric-value" id="f1Value">88.4%</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" id="f1Bar" style="width: 88.4%; background: #2196F3;"></div>
+                    </div>
+                    <div class="metric-formula">Balance between Precision and Recall</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Explanations -->
+        <div class="explanation">
+            <h3>📖 Understanding Each Metric</h3>
+            
+            <div class="explanation-tabs">
+                <button class="tab-btn active" data-tab="accuracy">Accuracy</button>
+                <button class="tab-btn" data-tab="precision">Precision</button>
+                <button class="tab-btn" data-tab="recall">Recall</button>
+                <button class="tab-btn" data-tab="f1">F1 Score</button>
+                <button class="tab-btn" data-tab="when">When to Use What?</button>
+            </div>
+
+            <div class="tab-content active" id="accuracy-content">
+                <div class="explanation-card" style="border-left-color: #4CAF50;">
+                    <h4>🎯 Accuracy: The Big Picture</h4>
+                    <p><strong>Simple Question:</strong> "Out of ALL my predictions, how many were correct?"</p>
+                    <p><strong>Formula:</strong> (Correct Predictions) / (Total Predictions) = (TP + TN) / (TP + FP + FN + TN)</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Example:</strong></p>
+                    <ul>
+                        <li>You tested 200 patients</li>
+                        <li>You were correct 175 times (both TP and TN)</li>
+                        <li>Accuracy = 175/200 = 87.5%</li>
+                    </ul>
+
+                    <p style="margin-top: 15px; color: #FFD700;"><strong>⚠️ Warning:</strong> Accuracy can be misleading! If 95% of patients are healthy, you could just say "everyone is healthy" and get 95% accuracy while missing all sick patients!</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="precision-content">
+                <div class="explanation-card" style="border-left-color: #FF9800;">
+                    <h4>🔍 Precision: Trust in Positive Predictions</h4>
+                    <p><strong>Simple Question:</strong> "When I say someone has the disease, how often am I actually right?"</p>
+                    <p><strong>Formula:</strong> TP / (TP + FP) - Only looks at your positive predictions</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Think of it like this:</strong></p>
+                    <ul>
+                        <li>You predicted "DISEASE" for 115 people (95 TP + 20 FP)</li>
+                        <li>Only 95 actually had it</li>
+                        <li>Precision = 95/115 = 82.6%</li>
+                        <li>So 82.6% of your "disease" alarms were real!</li>
+                    </ul>
+
+                    <p style="margin-top: 15px; color: #FFD700;"><strong>💡 High precision means:</strong> Few false alarms. Important when false alarms are costly (e.g., unnecessary surgery).</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="recall-content">
+                <div class="explanation-card" style="border-left-color: #F44336;">
+                    <h4>🎣 Recall: Catching All the Cases</h4>
+                    <p><strong>Simple Question:</strong> "Of all the people who ACTUALLY have the disease, how many did I catch?"</p>
+                    <p><strong>Formula:</strong> TP / (TP + FN) - Only looks at actual positive cases</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Think of it like this:</strong></p>
+                    <ul>
+                        <li>100 people ACTUALLY had the disease (95 TP + 5 FN)</li>
+                        <li>You caught 95 of them</li>
+                        <li>You missed 5</li>
+                        <li>Recall = 95/100 = 95%</li>
+                    </ul>
+
+                    <p style="margin-top: 15px; color: #FFD700;"><strong>💡 High recall means:</strong> You're not missing sick patients. Critical in medical diagnosis where missing a case can be life-threatening!</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="f1-content">
+                <div class="explanation-card" style="border-left-color: #2196F3;">
+                    <h4>⚖️ F1 Score: The Balance</h4>
+                    <p><strong>Simple Question:</strong> "Can I balance between avoiding false alarms AND catching all cases?"</p>
+                    <p><strong>Formula:</strong> 2 × (Precision × Recall) / (Precision + Recall)</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Why do we need this?</strong></p>
+                    <ul>
+                        <li>Sometimes precision and recall conflict!</li>
+                        <li>You could get 100% recall by just saying "everyone has disease" (catch all sick people, but tons of false alarms)</li>
+                        <li>You could get 100% precision by only diagnosing one person you're absolutely sure about (but miss everyone else)</li>
+                        <li>F1 Score finds a balance between these extremes</li>
+                    </ul>
+
+                    <p style="margin-top: 15px; color: #FFD700;"><strong>💡 Good F1 Score (>80%):</strong> You're doing well at both catching cases AND avoiding false alarms!</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="when-content">
+                <div class="explanation-card" style="border-left-color: #FFD700;">
+                    <h4>🤔 When to Use Which Metric?</h4>
+                    
+                    <p><strong>Use HIGH RECALL when:</strong></p>
+                    <ul>
+                        <li>🏥 <strong>Medical Diagnosis:</strong> Missing a cancer case is catastrophic</li>
+                        <li>🔐 <strong>Security:</strong> Missing a threat is unacceptable</li>
+                        <li>💰 <strong>Fraud Detection:</strong> Better to check suspicious transactions than miss fraud</li>
+                    </ul>
+
+                    <p style="margin-top: 20px;"><strong>Use HIGH PRECISION when:</strong></p>
+                    <ul>
+                        <li>📧 <strong>Spam Filters:</strong> Don't want important emails marked as spam</li>
+                        <li>⚖️ <strong>Legal Decisions:</strong> False accusations have serious consequences</li>
+                        <li>💸 <strong>Expensive Actions:</strong> Each positive prediction triggers costly follow-up</li>
+                    </ul>
+
+                    <p style="margin-top: 20px;"><strong>Use BALANCED (F1) when:</strong></p>
+                    <ul>
+                        <li>Both false positives and false negatives matter</li>
+                        <li>You want overall good performance</li>
+                        <li>Classes are reasonably balanced</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip element -->
+    <div class="tooltip" id="tooltip"></div>
+
+    <script src="confusion_matrix_demo.js"></script>
+</body>
+</html>

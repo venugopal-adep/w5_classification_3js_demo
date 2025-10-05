@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kernel Trick Visualization 🌟</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100vw;
+            margin: 0;
+            background: #000000;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #00ffff;
+            margin: 0 0 5px 0;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .developer {
+            color: #ffff00;
+            margin: 0;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: rgba(20, 20, 20, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            border: 1px solid #333;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #00ffff;
+            font-size: 14px;
+        }
+
+        select, input[type="range"] {
+            padding: 8px;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #111;
+            color: #fff;
+        }
+
+        select {
+            min-width: 150px;
+        }
+
+        input[type="range"] {
+            width: 200px;
+            background: #111;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            background: #00ffff;
+            border: 2px solid #fff;
+        }
+
+        .gamma-value {
+            background: #ff0080;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 0 10px #ff0080;
+        }
+
+        .visualization-container {
+            display: flex;
+            gap: 15px;
+            height: 80vh;
+            min-height: 600px;
+            margin-bottom: 30px;
+        }
+
+        .plot-container {
+            flex: 1;
+            background: rgba(10, 10, 10, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plot-title {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 5px;
+            border: 1px solid #444;
+            min-height: 500px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 1px solid #333;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid #fff;
+        }
+
+        .visual-flow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            color: #ffff00;
+            z-index: 10;
+            text-shadow: 0 0 10px #ffff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .magic-label {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 0, 128, 0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 5;
+            box-shadow: 0 0 15px #ff0080;
+        }
+
+        .kernel-explanation {
+            background: rgba(20, 20, 30, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .formula-container {
+            text-align: center;
+        }
+
+        .formula-title {
+            font-size: 1.4em;
+            color: #ffff00;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px #ffff00;
+        }
+
+        .kernel-formula {
+            font-size: 2em;
+            color: #00ffff;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            border: 2px solid #00ffff;
+            font-family: 'Times New Roman', serif;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        .formula-steps {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            min-width: 120px;
+        }
+
+        .step-icon {
+            font-size: 1.8em;
+        }
+
+        .step span:last-child {
+            color: #ffffff;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .visualization-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 800px;
+            }
+            
+            .plot-container {
+                min-height: 350px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            canvas {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Kernel Trick Magic ✨</h1>
+            <div class="developer">Making the Impossible Possible</div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="dataset-select">Choose Pattern:</label>
+                <select id="dataset-select">
+                    <option value="nested-circles">Nested Circles</option>
+                    <option value="spiral">Interleaved Spirals</option>
+                    <option value="nested-rings">Triple Rings</option>
+                    <option value="xor-pattern">XOR Pattern</option>
+                    <option value="double-circles">Double Circles</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="gamma-slider">Magic Level (γ):</label>
+                <input type="range" id="gamma-slider" min="0.1" max="10.0" step="0.1" value="2.0">
+                <div class="gamma-value" id="gamma-value">2.0</div>
+            </div>
+        </div>
+
+        <div class="visualization-container">
+            <div class="plot-container">
+                <div class="plot-title">😞 Impossible to Separate (2D)</div>
+                <canvas id="canvas-2d"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #00ff88;"></div>
+                        <span>Inner Class</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ff0080;"></div>
+                        <span>Outer Class</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="visual-flow">🪄</div>
+            
+            <div class="plot-container">
+                <div class="plot-title">🎉 Magically Separated! (3D)</div>
+                <div class="magic-label">Kernel Magic Applied!</div>
+                <canvas id="canvas-3d"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #00ff88;"></div>
+                        <span>Inner Class</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ff0080;"></div>
+                        <span>Outer Class</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kernel Formula Explanation -->
+        <div class="kernel-explanation">
+            <div class="formula-container">
+                <div class="formula-title">🔮 The Magic Formula</div>
+                <div class="kernel-formula">
+                    K(x<sub>i</sub>, x<sub>j</sub>) = exp(-γ ||x<sub>i</sub> - x<sub>j</sub>||²)
+                </div>
+                <div class="formula-steps">
+                    <div class="step">
+                        <span class="step-icon">📍</span>
+                        <span>Distance between points</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-icon">🔥</span>
+                        <span>γ controls the magic strength</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-icon">✨</span>
+                        <span>Transforms to higher dimension</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="kernel_trick_3d_demo_new.js"></script>
+</body>
+</html>

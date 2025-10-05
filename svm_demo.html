@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Vector Machine Demo 🎯</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100vw;
+            margin: 0;
+            background: #000000;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #ff6b35;
+            margin: 0 0 5px 0;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #ff6b35;
+        }
+
+        .developer {
+            color: #ffff00;
+            margin: 0;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            border: 2px solid #ff6b35;
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #ff6b35;
+            font-size: 14px;
+        }
+
+        select, input[type="range"] {
+            padding: 8px;
+            border: 2px solid #ff6b35;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #111;
+            color: #fff;
+        }
+
+        select {
+            min-width: 150px;
+        }
+
+        input[type="range"] {
+            width: 200px;
+            background: #111;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            background: #ff6b35;
+            border: 2px solid #fff;
+        }
+
+        .parameter-value {
+            background: #ff6b35;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 0 10px #ff6b35;
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .generate-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .visualization-container {
+            display: flex;
+            gap: 20px;
+            height: 75vh;
+            min-height: 600px;
+            margin-bottom: 30px;
+        }
+
+        .plot-container {
+            flex: 1;
+            background: rgba(10, 10, 10, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #444;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .plot-title {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #ff6b35;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px #ff6b35;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 10px;
+            border: 1px solid #444;
+            min-height: 500px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 1px solid #444;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1px solid #fff;
+        }
+
+        .svm-explanation {
+            background: rgba(20, 20, 30, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #ff6b35;
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .explanation-title {
+            font-size: 1.5em;
+            color: #ff6b35;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 10px #ff6b35;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .concept-item {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            text-align: center;
+        }
+
+        .concept-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .concept-title {
+            font-weight: bold;
+            color: #ff6b35;
+            margin-bottom: 8px;
+        }
+
+        .concept-desc {
+            font-size: 0.9em;
+            color: #ccc;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            border: 1px solid #444;
+        }
+
+        .support-vector-info {
+            background: rgba(255, 107, 53, 0.1);
+            border: 2px solid #ff6b35;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .info-title {
+            color: #ff6b35;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .visualization-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 800px;
+            }
+            
+            .plot-container {
+                min-height: 350px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            canvas {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Support Vector Machine Demo 🎯</h1>
+            <div class="developer">Find the Perfect Separating Line</div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="dataset-select">Dataset:</label>
+                <select id="dataset-select">
+                    <option value="linearly-separable">Linearly Separable</option>
+                    <option value="close-classes">Close Classes</option>
+                    <option value="overlapping">Overlapping</option>
+                    <option value="non-linear">Non-Linear</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="c-slider">Regularization (C):</label>
+                <input type="range" id="c-slider" min="0.1" max="10.0" step="0.1" value="1.0">
+                <div class="parameter-value" id="c-value">1.0</div>
+            </div>
+            <div class="control-group">
+                <label for="kernel-select">Kernel:</label>
+                <select id="kernel-select">
+                    <option value="linear">Linear</option>
+                    <option value="rbf">RBF (Gaussian)</option>
+                    <option value="polynomial">Polynomial</option>
+                </select>
+            </div>
+            <button id="generate-data-btn" class="generate-btn">🎲 Generate New Data</button>
+        </div>
+
+        <div class="visualization-container">
+            <div class="plot-container">
+                <div class="plot-title">📊 SVM Classification</div>
+                <div class="status-indicator" id="status-indicator">Ready</div>
+                <canvas id="canvas-svm"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4fc3f7;"></div>
+                        <span>Class A</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ffb74d;"></div>
+                        <span>Class B</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ff6b35; border: 2px solid #fff;"></div>
+                        <span>Support Vectors</span>
+                    </div>
+                    <div class="legend-item">
+                        <div style="width: 20px; height: 3px; background: #ff6b35;"></div>
+                        <span>Hyperplane</span>
+                    </div>
+                    <div class="legend-item">
+                        <div style="width: 20px; height: 2px; background: #ffff00; opacity: 0.6;"></div>
+                        <span>Margin</span>
+                    </div>
+                </div>
+                <div class="support-vector-info">
+                    <div class="info-title">📍 Support Vector Information</div>
+                    <div id="support-vector-count">Support Vectors: 0</div>
+                    <div id="margin-width">Margin Width: 0.00</div>
+                    <div id="accuracy">Classification Accuracy: 0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVM Explanation -->
+        <div class="svm-explanation">
+            <div class="explanation-title">🧠 How Support Vector Machine Works</div>
+            <div class="concept-grid">
+                <div class="concept-item">
+                    <div class="concept-icon">🎯</div>
+                    <div class="concept-title">Optimal Hyperplane</div>
+                    <div class="concept-desc">Finds the line that best separates classes with maximum margin</div>
+                </div>
+                <div class="concept-item">
+                    <div class="concept-icon">📍</div>
+                    <div class="concept-title">Support Vectors</div>
+                    <div class="concept-desc">Critical points closest to the decision boundary that define the margin</div>
+                </div>
+                <div class="concept-item">
+                    <div class="concept-icon">📏</div>
+                    <div class="concept-title">Maximum Margin</div>
+                    <div class="concept-desc">Distance between parallel lines touching the nearest points of each class</div>
+                </div>
+                <div class="concept-item">
+                    <div class="concept-icon">⚖️</div>
+                    <div class="concept-title">Regularization (C)</div>
+                    <div class="concept-desc">Controls trade-off between margin size and classification errors</div>
+                </div>
+                <div class="concept-item">
+                    <div class="concept-icon">🔄</div>
+                    <div class="concept-title">Kernel Trick</div>
+                    <div class="concept-desc">Maps data to higher dimensions to handle non-linear patterns</div>
+                </div>
+                <div class="concept-item">
+                    <div class="concept-icon">🎲</div>
+                    <div class="concept-title">Robust Classification</div>
+                    <div class="concept-desc">Generalizes well to new data by maximizing the separation margin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="svm_demo.js"></script>
+</body>
+</html>

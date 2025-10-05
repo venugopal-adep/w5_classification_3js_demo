@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Logistic Regression 3D Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            min-height: 100vh;
+            background: #000000;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 0.9em;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .model-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        }
+        
+        .view-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            align-items: center;
+            padding: 10px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        }
+        
+        .view-button {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .view-button.active {
+            background: rgba(255,255,255,0.9);
+            color: #6c5ce7;
+            transform: scale(1.05);
+            border-color: rgba(255,255,255,0.8);
+        }
+        
+        .view-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .model-button {
+            padding: 12px 30px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .model-button.active {
+            background: rgba(255,255,255,0.9);
+            color: #0984e3;
+            transform: scale(1.05);
+            border-color: rgba(255,255,255,0.8);
+        }
+        
+        .model-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .visualization-container {
+            height: calc(100vh - 120px);
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        #plotTitle {
+            text-align: center;
+            color: #ffffff;
+            font-size: 1.2em;
+            padding: 10px;
+            font-weight: 600;
+        }
+        
+        #logisticPlot {
+            flex: 1;
+            width: 100%;
+            min-height: 500px;
+        }
+        
+        .controls-overlay {
+            position: fixed;
+            top: 140px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 250px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+        
+        .controls-overlay h4 {
+            color: #4facfe;
+            margin-bottom: 15px;
+            font-size: 1em;
+            text-align: center;
+        }
+        
+        .slider-container {
+            margin-bottom: 15px;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+            color: #ffffff;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4facfe;
+            cursor: pointer;
+        }
+        
+        .value-display {
+            text-align: center;
+            font-weight: bold;
+            color: #4facfe;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8em;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+        
+        .animation-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            background: rgba(0,0,0,0.7);
+        }
+        
+        .play-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #00b894;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+        
+        .play-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .status-display {
+            font-weight: bold;
+            color: #ffffff;
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 15px;
+        }
+        
+        .content-below {
+            background: #111111;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .content-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(255,255,255,0.05);
+            border: 1px solid #333;
+        }
+        
+        .content-card h3 {
+            color: #4facfe;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .content-card p {
+            color: #cccccc;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .content-card ul {
+            color: #cccccc;
+            padding-left: 20px;
+        }
+        
+        .content-card li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .formula-card {
+            background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+            text-align: center;
+        }
+        
+        .formula-card h3 {
+            color: white;
+        }
+        
+        .formula {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            margin: 15px 0;
+            color: white;
+        }
+        
+        .applications-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .app-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #cccccc;
+        }
+        
+        .metrics-card {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        }
+        
+        .metrics-card h3 {
+            color: white;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .metric-item {
+            background: rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: white;
+            display: block;
+        }
+        
+        .metric-label {
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.9);
+            margin-top: 5px;
+        }
+        
+        .comparison-card {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+        }
+        
+        .comparison-card h3 {
+            color: white;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .comparison-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .comparison-item h4 {
+            color: white;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .comparison-item ul {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9em;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #222;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #4facfe;
+            border-radius: 4px;
+        }
+        
+        .toggle-controls {
+            position: fixed;
+            top: 150px;
+            right: 280px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8em;
+            z-index: 1001;
+        }
+        
+        .controls-hidden {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Why Do We Use Logistic Regression?</h1>
+            <p>Interactive 3D Demo - Understanding Classification vs Regression</p>
+        </div>
+        
+        <div class="model-selector">
+            <button class="model-button active" id="linearBtn">📈 Linear Regression</button>
+            <button class="model-button" id="logisticBtn">🎯 Logistic Regression</button>
+        </div>
+        
+        <div class="view-selector">
+            <button class="view-button" id="view2DBtn">📊 2D View</button>
+            <button class="view-button active" id="view3DBtn">🎲 3D View</button>
+            <span style="margin-left: 15px; font-size: 0.9em; color: white; font-weight: 500;">Choose your visualization perspective</span>
+        </div>
+        
+        <div class="visualization-container">
+            <h4 id="plotTitle">📈 Linear vs Logistic Regression Comparison</h4>
+            <div id="logisticPlot"></div>
+            <div class="animation-controls">
+                <button class="play-button" id="playAnimation">▶</button>
+                <span class="status-display" id="animationStatus">Ready to explore!</span>
+            </div>
+        </div>
+        
+        <button class="toggle-controls" id="toggleControls">⚙️</button>
+        
+        <div class="controls-overlay" id="controlsOverlay">
+            <h4>🎛️ Controls</h4>
+            <div class="slider-container">
+                <label for="samplesSlider">📊 Data Points:</label>
+                <input type="range" id="samplesSlider" class="slider" min="20" max="200" step="10" value="100">
+                <div class="value-display" id="samplesValue">100</div>
+            </div>
+            
+            <div class="slider-container">
+                <label for="noiseSlider">🌊 Noise Level:</label>
+                <input type="range" id="noiseSlider" class="slider" min="0.1" max="2" step="0.1" value="0.8">
+                <div class="value-display" id="noiseValue">0.8</div>
+            </div>
+            
+            <div class="slider-container">
+                <label for="separationSlider">📏 Class Separation:</label>
+                <input type="range" id="separationSlider" class="slider" min="0.5" max="3" step="0.1" value="1.5">
+                <div class="value-display" id="separationValue">1.5</div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" id="generateDataBtn">🎲 Generate</button>
+                <button class="btn btn-secondary" id="animateBtn">▶️ Animate</button>
+            </div>
+        </div>
+        
+        <div class="content-below">
+            <div class="content-grid">
+                <!-- Key Concepts -->
+                <div class="content-card">
+                    <h3>🎯 Why Logistic Regression?</h3>
+                    <p><strong>Classification Problems:</strong> When the dependent variable is categorical (binary: yes/no, pass/fail, spam/not spam).</p>
+                    <p><strong>Probability Output:</strong> Logistic regression outputs probabilities between 0 and 1, making predictions interpretable.</p>
+                    <p><strong>S-Curve Shape:</strong> The sigmoid function creates an S-shaped curve that naturally fits binary outcomes better than a straight line.</p>
+                    <ul>
+                        <li>Linear regression can predict impossible values (&lt;0 or &gt;1)</li>
+                        <li>Logistic regression constrains predictions to valid probabilities</li>
+                        <li>Sigmoid function provides smooth probability transitions</li>
+                        <li>Better handles classification decision boundaries</li>
+                    </ul>
+                </div>
+                
+                <!-- Mathematical Foundation -->
+                <div class="content-card formula-card">
+                    <h3>📐 Mathematical Foundation</h3>
+                    <div class="formula">p = 1 / (1 + e^(-z))</div>
+                    <div style="font-size: 0.9em; margin-top: 10px; color: rgba(255,255,255,0.9);">
+                        where z = β₀ + β₁x₁ + β₂x₂ + ...
+                    </div>
+                    <p style="color: rgba(255,255,255,0.9); margin-top: 15px;">
+                        The sigmoid function ensures output is always between 0 and 1, making it perfect for probability estimation.
+                    </p>
+                </div>
+                
+                <!-- Real-world Applications -->
+                <div class="content-card">
+                    <h3>🌍 Real-world Applications</h3>
+                    <div class="applications-grid">
+                        <div class="app-item">🏥 Medical Diagnosis</div>
+                        <div class="app-item">📧 Spam Detection</div>
+                        <div class="app-item">🏦 Churn Prediction</div>
+                        <div class="app-item">🎯 Marketing Response</div>
+                        <div class="app-item">🔍 Fraud Detection</div>
+                        <div class="app-item">⭐ Sentiment Analysis</div>
+                        <div class="app-item">🚗 Autonomous Driving</div>
+                        <div class="app-item">💰 Credit Scoring</div>
+                    </div>
+                </div>
+                
+                <!-- Performance Metrics -->
+                <div class="content-card metrics-card">
+                    <h3>📊 Model Performance</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <span class="metric-value" id="logisticAccuracy">-</span>
+                            <div class="metric-label">Logistic Accuracy</div>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="linearMSE">-</span>
+                            <div class="metric-label">Linear MSE</div>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="logisticPrecision">-</span>
+                            <div class="metric-label">Precision</div>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="logisticRecall">-</span>
+                            <div class="metric-label">Recall</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Model Comparison -->
+                <div class="content-card comparison-card">
+                    <h3>⚖️ Linear vs Logistic Comparison</h3>
+                    <div class="comparison-grid">
+                        <div class="comparison-item">
+                            <h4>📈 Linear Regression</h4>
+                            <ul>
+                                <li>Straight line fit</li>
+                                <li>Continuous output</li>
+                                <li>Can exceed [0,1] range</li>
+                                <li>Best for regression tasks</li>
+                                <li>Assumes linear relationship</li>
+                            </ul>
+                        </div>
+                        <div class="comparison-item">
+                            <h4>🎯 Logistic Regression</h4>
+                            <ul>
+                                <li>S-curve (sigmoid) fit</li>
+                                <li>Probability output (0-1)</li>
+                                <li>Always stays in [0,1]</li>
+                                <li>Perfect for classification</li>
+                                <li>Handles non-linear boundaries</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Key Differences -->
+                <div class="content-card">
+                    <h3>🔍 Key Differences</h3>
+                    <p><strong>Output Range:</strong> Linear regression can predict values beyond 0 and 1, while logistic regression constrains predictions to meaningful probabilities.</p>
+                    <p><strong>Model Shape:</strong> Linear uses a straight line, logistic uses an S-shaped curve that better represents probability transitions.</p>
+                    <p><strong>Use Cases:</strong> Linear for continuous targets (price, temperature), logistic for binary outcomes (pass/fail, spam/not spam).</p>
+                    <p><strong>Interpretation:</strong> Logistic regression coefficients represent log-odds ratios, making them suitable for probability interpretation.</p>
+                    <p id="modelStatus" style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                        Click on different model buttons above to explore how each approach handles the same classification data!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="logistic_regression_3d_demo.js"></script>
+</body>
+</html>

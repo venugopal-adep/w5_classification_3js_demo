@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bootstrap Aggregation (Bagging) - Interactive 3D Demo</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 50%, #cbd5e1 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #10b981, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            color: #334155;
+            margin-top: 10px;
+        }
+
+        /* Concept Section */
+        .concept-section {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .concept-section h2 {
+            color: #f59e0b;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .concept-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .concept-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .concept-card.bootstrap {
+            border-color: #3b82f6;
+        }
+
+        .concept-card.aggregate {
+            border-color: #10b981;
+        }
+
+        .concept-card.reduce {
+            border-color: #8b5cf6;
+        }
+
+        .concept-card h3 {
+            color: #1e293b;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .concept-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .concept-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        /* Controls */
+        .controls-panel {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .control-group {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1e293b;
+            font-size: 0.95em;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #cbd5e1;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        }
+
+        .value-display {
+            background: #e0f2fe;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+            color: #0c4a6e;
+            border: 1px solid #7dd3fc;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 0.95em;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        /* Visualization Grid */
+        .viz-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .viz-panel {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .viz-panel h3 {
+            color: #f59e0b;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            text-align: center;
+        }
+
+        .plot-container {
+            width: 100%;
+            height: 500px;
+            background: #f8fafc;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Bootstrap Samples Grid */
+        .samples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .sample-card {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .sample-card:hover {
+            transform: scale(1.05);
+            border-color: #3b82f6;
+            background: #dbeafe;
+        }
+
+        .sample-card.active {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .sample-number {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .sample-info {
+            font-size: 0.85em;
+            color: #64748b;
+        }
+
+        /* Stats Panel */
+        .stats-panel {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            grid-column: 1 / -1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #cbd5e1;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #64748b;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f59e0b;
+        }
+
+        .stat-detail {
+            font-size: 0.85em;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        /* Process Flow */
+        .process-flow {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            grid-column: 1 / -1;
+        }
+
+        .flow-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .flow-step {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            border: 2px solid #cbd5e1;
+        }
+
+        .flow-step.active {
+            border-color: #10b981;
+            background: #d1fae5;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em;
+            color: #cbd5e1;
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        .step-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .step-desc {
+            font-size: 0.85em;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .viz-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .spinner {
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎲 Bootstrap Aggregation (Bagging) - 3D Interactive Demo</h1>
+            <p class="subtitle">
+                Visualize how Bootstrap Sampling and Aggregation reduces variance and improves model stability
+            </p>
+        </div>
+
+        <!-- Concept Section -->
+        <div class="concept-section">
+            <h2>📚 Understanding Bagging</h2>
+            <div class="concept-grid">
+                <div class="concept-card bootstrap">
+                    <div class="concept-icon">🎲</div>
+                    <h3>1. Bootstrap Sampling</h3>
+                    <p>Create multiple random samples from the original dataset <strong>with replacement</strong>. Each sample is the same size as the original, but some data points may appear multiple times while others may not appear at all.</p>
+                </div>
+                <div class="concept-card aggregate">
+                    <div class="concept-icon">🤖</div>
+                    <h3>2. Train Multiple Models</h3>
+                    <p>Train a separate model on each bootstrap sample. Each model sees slightly different data, leading to diverse predictions and different decision boundaries.</p>
+                </div>
+                <div class="concept-card reduce">
+                    <div class="concept-icon">🎯</div>
+                    <h3>3. Aggregate Predictions</h3>
+                    <p>Combine all model predictions by <strong>voting (classification)</strong> or <strong>averaging (regression)</strong>. This ensemble approach reduces variance and creates a more robust final prediction.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Process Flow -->
+        <div class="process-flow">
+            <h2 style="color: #f59e0b; text-align: center; margin-bottom: 20px;">⚙️ Bagging Process Flow</h2>
+            <div class="flow-steps">
+                <div class="flow-step" id="step1">
+                    <div class="step-icon">📊</div>
+                    <div class="step-title">Original Dataset</div>
+                    <div class="step-desc">Generate synthetic data</div>
+                </div>
+                <div class="flow-step" id="step2">
+                    <div class="step-icon">🎲</div>
+                    <div class="step-title">Bootstrap Samples</div>
+                    <div class="step-desc">Create N random samples</div>
+                </div>
+                <div class="flow-step" id="step3">
+                    <div class="step-icon">🏋️</div>
+                    <div class="step-title">Train Models</div>
+                    <div class="step-desc">Fit model on each sample</div>
+                </div>
+                <div class="flow-step" id="step4">
+                    <div class="step-icon">🗳️</div>
+                    <div class="step-title">Aggregate</div>
+                    <div class="step-desc">Combine predictions</div>
+                </div>
+                <div class="flow-step" id="step5">
+                    <div class="step-icon">✅</div>
+                    <div class="step-title">Final Result</div>
+                    <div class="step-desc">Robust prediction</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-panel">
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label>Number of Bootstrap Samples: <span id="nSamplesValue">5</span></label>
+                    <div class="control-row">
+                        <input type="range" id="nSamples" min="3" max="20" value="5" step="1">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Data Points per Class: <span id="nPointsValue">50</span></label>
+                    <div class="control-row">
+                        <input type="range" id="nPoints" min="20" max="100" value="50" step="10">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Data Noise Level: <span id="noiseValue">0.3</span></label>
+                    <div class="control-row">
+                        <input type="range" id="noise" min="0" max="1" value="0.3" step="0.1">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Model Type:</label>
+                    <select id="modelType">
+                        <option value="linear">Linear Decision Boundary</option>
+                        <option value="quadratic">Quadratic Decision Boundary</option>
+                        <option value="rbf" selected>RBF Kernel (Non-linear)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="generateData()">🎲 Generate New Data</button>
+                <button class="btn btn-secondary" onclick="runBagging()">🚀 Run Bagging</button>
+                <button class="btn btn-danger" onclick="resetDemo()">🔄 Reset</button>
+            </div>
+        </div>
+
+        <!-- Visualization Grid -->
+        <div class="viz-container">
+            <div class="viz-panel">
+                <h3>📊 Training Dataset (70%)</h3>
+                <div id="originalPlot" class="plot-container"></div>
+                <p style="text-align: center; color: #64748b; margin-top: 10px; font-size: 0.9em;">
+                    Bootstrap samples are created from this training data
+                </p>
+            </div>
+            <div class="viz-panel">
+                <h3>🎯 Test Set Results (30%)</h3>
+                <div id="ensemblePlot" class="plot-container"></div>
+                <p style="text-align: center; color: #64748b; margin-top: 10px; font-size: 0.9em;">
+                    Ensemble predictions on unseen test data
+                </p>
+            </div>
+        </div>
+
+        <!-- Bootstrap Samples -->
+        <div class="viz-panel" style="grid-column: 1 / -1;">
+            <h3>🎲 Bootstrap Samples (Click to view individual models)</h3>
+            <div id="samplesGrid" class="samples-grid"></div>
+        </div>
+
+        <!-- Individual Sample Visualization -->
+        <div class="viz-panel" id="sampleVizPanel" style="grid-column: 1 / -1; display: none;">
+            <h3>🔍 Individual Bootstrap Sample: <span id="sampleTitle">Sample 1</span></h3>
+            <div id="samplePlot" class="plot-container" style="height: 600px;"></div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-panel">
+            <h2 style="color: #f59e0b; text-align: center; margin-bottom: 20px;">📈 Bagging Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Samples</div>
+                    <div class="stat-value" id="statSamples">0</div>
+                    <div class="stat-detail">Bootstrap resamples</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Test Accuracy (Avg)</div>
+                    <div class="stat-value" id="statTrainAcc">0%</div>
+                    <div class="stat-detail">Individual models on test set</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Ensemble Test Accuracy</div>
+                    <div class="stat-value" id="statEnsembleAcc">0%</div>
+                    <div class="stat-detail">Combined prediction on test set</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Variance Reduction</div>
+                    <div class="stat-value" id="statVariance">0%</div>
+                    <div class="stat-detail">Ensemble improvement</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Unique Data Points</div>
+                    <div class="stat-value" id="statUnique">0%</div>
+                    <div class="stat-detail">Per bootstrap sample</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="bootstrap_aggregation_3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Trees - Simple Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .scenario-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .demo-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .tree-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .tree-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .tree-container {
+            position: relative;
+            min-height: 500px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .tree-node {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 250px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tree-node.decision {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .tree-node.leaf-yes {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .tree-node.leaf-no {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .tree-line {
+            position: absolute;
+            height: 2px;
+            background: #667eea;
+            transform-origin: left center;
+        }
+
+        .controls-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            min-width: 80px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .decision-box {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 700;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .decision-yes {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+
+        .decision-no {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(238, 9, 121, 0.4);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .explanation-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .explanation-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .explanation-box p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .path-display {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .path-display h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .path-step {
+            padding: 10px;
+            margin: 8px 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+            font-weight: 500;
+        }
+
+        .info-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .info-content {
+            color: #666;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .info-content strong {
+            color: #667eea;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .scenario-buttons {
+                flex-direction: column;
+            }
+
+            .demo-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌳 Understanding Decision Trees</h1>
+            <p>Learn How Decision Trees Make Classifications Through Real-World Scenarios</p>
+        </div>
+
+        <!-- Scenario Selection -->
+        <div class="scenario-buttons">
+            <button class="demo-btn active" data-scenario="weather">🌤️ Play Tennis?</button>
+            <button class="demo-btn" data-scenario="loan">💰 Loan Approval</button>
+            <button class="demo-btn" data-scenario="health">🏥 Medical Diagnosis</button>
+            <button class="demo-btn" data-scenario="hiring">👔 Job Candidate</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Tree Visualization -->
+            <div class="tree-section">
+                <h2>🌳 Decision Tree</h2>
+                <div class="tree-container" id="treeContainer">
+                    <!-- Tree will be drawn here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Interactive Controls -->
+            <div class="controls-section">
+                <h2>🎮 Your Inputs</h2>
+                
+                <div class="input-group">
+                    <label id="input1Label">Weather:</label>
+                    <div class="slider-container">
+                        <input type="range" id="input1Slider" min="0" max="10" value="5" step="1">
+                        <span id="input1Value" class="value-display">5</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label id="input2Label">Temperature:</label>
+                    <div class="slider-container">
+                        <input type="range" id="input2Slider" min="0" max="10" value="5" step="1">
+                        <span id="input2Value" class="value-display">5</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label id="input3Label">Humidity:</label>
+                    <div class="slider-container">
+                        <input type="range" id="input3Slider" min="0" max="10" value="5" step="1">
+                        <span id="input3Value" class="value-display">5</span>
+                    </div>
+                </div>
+
+                <!-- Decision Output -->
+                <div id="decisionBox" class="decision-box decision-yes">
+                    ✅ PLAY TENNIS!
+                </div>
+
+                <!-- Decision Path -->
+                <div class="path-display">
+                    <h3>📍 Decision Path:</h3>
+                    <div id="pathSteps">
+                        <!-- Path steps will be added here -->
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="explanation-box">
+                    <h3>💡 How it works:</h3>
+                    <p id="explanationText">
+                        The decision tree asks questions one by one, splitting the data at each step 
+                        until it reaches a final decision (a leaf node).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Section -->
+        <div class="info-section">
+            <h2>📚 What is a Decision Tree?</h2>
+            <div class="info-content">
+                <p>
+                    A <strong>Decision Tree</strong> is like a flowchart that helps make decisions by asking 
+                    a series of yes/no questions. It's one of the most intuitive machine learning algorithms!
+                </p>
+
+                <div class="highlight-box">
+                    <strong>🌟 Key Concepts:</strong><br><br>
+                    
+                    <strong>• Root Node:</strong> The first decision at the top of the tree (most important feature)<br>
+                    
+                    <strong>• Internal Nodes:</strong> Decision points where we ask questions about features<br>
+                    
+                    <strong>• Leaf Nodes:</strong> Final outcomes (the predictions/classifications)<br>
+                    
+                    <strong>• Branches:</strong> The "yes" and "no" paths between nodes<br>
+                    
+                    <strong>• Splitting:</strong> The process of dividing data based on a feature's value
+                </div>
+
+                <div class="highlight-box">
+                    <strong>🎯 How Trees Learn:</strong><br><br>
+                    
+                    1. <strong>Choose Best Feature:</strong> Find the feature that best separates the classes<br>
+                    
+                    2. <strong>Split Data:</strong> Divide data based on that feature's threshold<br>
+                    
+                    3. <strong>Repeat Recursively:</strong> Apply the same process to each subset<br>
+                    
+                    4. <strong>Stop When Pure:</strong> Stop when all samples in a node belong to one class<br>
+                    
+                    5. <strong>Make Predictions:</strong> New data follows the tree to reach a leaf node
+                </div>
+
+                <div class="highlight-box">
+                    <strong>⚖️ Advantages & Disadvantages:</strong><br><br>
+                    
+                    <strong>✅ Advantages:</strong><br>
+                    • Easy to understand and visualize<br>
+                    • Works with both numerical and categorical data<br>
+                    • Requires little data preparation<br>
+                    • Can handle non-linear relationships<br><br>
+                    
+                    <strong>❌ Disadvantages:</strong><br>
+                    • Can easily overfit (memorize training data)<br>
+                    • Sensitive to small changes in data<br>
+                    • Can create biased trees if classes are imbalanced<br>
+                    • Not always the most accurate (but Random Forests help!)
+                </div>
+
+                <p>
+                    <strong>Real-World Applications:</strong> Medical diagnosis, credit approval, customer segmentation, 
+                    fraud detection, and many more! They're especially useful when you need to explain decisions to humans.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="decision_tree_simple.js"></script>
+</body>
+</html>
